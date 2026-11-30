@@ -22,8 +22,11 @@
 //
 // Env:
 //   PAYER_PRIVATE_KEY     wallet that holds USDG and signs (required)
-//   RELAYER_PRIVATE_KEY   wallet with a little ETH for gas (default: payer key;
-//                         then the payer pays its own gas, i.e. not gasless)
+//   RELAYER_PRIVATE_KEY   wallet with a little ETH for gas that submits the
+//                         authorization. Required for SEND=1 and MUST be a
+//                         different wallet from the payer: if the payer
+//                         submits its own authorization, the payment is not
+//                         gasless (Nomad's check rejects it).
 //   SERVICE_ID            service to pay (default: first active service)
 //   TOKEN                 token address for the example brief service
 //                         (default: WETH on Robinhood Chain)
@@ -63,8 +66,24 @@ async function main() {
     process.exit(1);
   }
   const payer = new ethers.Wallet(payerKey);
-  const relayerKey = process.env.RELAYER_PRIVATE_KEY ?? payerKey;
   const send = process.env.SEND === "1";
+  // The relayer must be a different wallet from the payer: it submits the
+  // authorization and pays the gas, which is what makes the payment gasless.
+  // (A first live run used the payer as its own relayer and Nomad's Gasless
+  // check rejected it, so SEND=1 refuses that setup outright.)
+  let relayerKey = process.env.RELAYER_PRIVATE_KEY;
+  if (send) {
+    if (!relayerKey) {
+      console.error("SEND=1 needs RELAYER_PRIVATE_KEY: a wallet with a little ETH, different from the payer.");
+      process.exit(1);
+    }
+    if (new ethers.Wallet(relayerKey).address.toLowerCase() === payer.address.toLowerCase()) {
+      console.error("Relayer must be a different wallet from the payer, or the payment is not gasless.");
+      process.exit(1);
+    }
+  } else {
+    relayerKey ??= payerKey;
+  }
 
   // 1. List services.
   const { services } = await getJson(`${API}/services`);
