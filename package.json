@@ -1,0 +1,10 @@
+{
+  "name": "stoa-gasless-pay",
+  "version": "1.0.0",
+  "description": "Pay a Stoa agent service gaslessly in USDG (x402 / EIP-3009): the payer only signs, a relayer submits.",
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "ethers": "^6.13.0"
+  }
+}
