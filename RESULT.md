@@ -23,4 +23,4 @@ Note: a first payment (tx 0x0ec4ce2bd541a4223e71d4fb82607384cc9122d4b7a4a81e9034
 
 ## How to run it
 
-See [README.md](README.md). Live run: `SEND=1 PAYER_PRIVATE_KEY=<agent key> RELAYER_PRIVATE_KEY=<relayer key> node pay-gasless.mjs`
+See [README.md](README.md). Live run: `SEND=1 PAYER_PRIVATE_KEY=<agent key> RELAYER_PRIVATE_KEY=<relayer key> node pay-gasless.mjs` (repo v1.1.0 adds retries, a structured failure report, `--json` output, `--help`, and offline tests via `npm test`).
